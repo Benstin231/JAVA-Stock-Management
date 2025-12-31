@@ -1,0 +1,359 @@
+/* =========================================
+   1. 全域樣式與游標星星特效 (Star Effects)
+   ========================================= */
+body { 
+    margin: 0; padding: 0; 
+    font-family: "Microsoft JhengHei", "ZCOOL KuaiLe", sans-serif; 
+    height: 100vh; display: flex; flex-direction: column; overflow-x: hidden;
+    background-color: #fffafb; /* 極淡草莓奶油底色 */
+}
+
+/* 游標星星拖尾 */
+.cursor-star {
+    position: fixed; top: 0; left: 0; width: 20px; height: 20px;
+    pointer-events: none; z-index: 30001; 
+    color: #ffb6c1; 
+    font-size: 18px;
+    animation: starFade 0.8s forwards;
+}
+
+@keyframes starFade {
+    0% { transform: scale(1) rotate(0deg); opacity: 1; }
+    100% { transform: scale(0) rotate(180deg) translateY(30px); opacity: 0; }
+}
+
+/* 星星爆炸特效 */
+.burst-star {
+    position: fixed; pointer-events: none; font-size: 24px; z-index: 30002;
+    animation: burstAnim 0.8s forwards ease-out;
+    text-shadow: 0 0 5px rgba(255,255,255,0.8);
+}
+
+@keyframes burstAnim {
+    0% { opacity: 1; transform: translate(0, 0) scale(0.5) rotate(0deg); }
+    100% { opacity: 0; transform: translate(var(--tx), var(--ty)) scale(1.5) rotate(360deg); }
+}
+
+/* 果凍彈跳動畫 */
+@keyframes jelly {
+    0% { transform: scale(1, 1); }
+    30% { transform: scale(1.2, 0.8); }
+    40% { transform: scale(0.85, 1.15); }
+    50% { transform: scale(1.1, 0.9); }
+    65% { transform: scale(0.98, 1.02); }
+    100% { transform: scale(1, 1); }
+}
+
+/* =========================================
+   2. 夢幻遊戲風登入頁 (Index.html 專用)
+   ========================================= */
+.login-body { 
+    background: #ffe4e1; 
+    background-image: radial-gradient(#ffc0cb 15%, transparent 16%), radial-gradient(#ffc0cb 15%, transparent 16%);
+    background-size: 40px 40px; background-position: 0 0, 20px 20px;
+    display: flex; justify-content: center; align-items: center; height: 100vh; position: relative; overflow: hidden;
+}
+
+.kawaii-style { 
+    width: 440px; background-color: #fff; border: 8px solid #f8d7da; border-radius: 50px; 
+    position: relative; box-shadow: 0 15px 0px #eec5c9; text-align: center; padding-bottom: 25px; z-index: 10;
+}
+
+.login-header { 
+    padding: 50px 20px 15px; color: #ff6b81; font-size: 42px; font-weight: normal; letter-spacing: 4px;
+    font-family: "ZCOOL KuaiLe", cursive; line-height: 1.4; overflow: visible;
+    text-shadow: 2px 2px 0px #fff, -2px -2px 0px #fff, 2px -2px 0px #fff, -2px 2px 0px #fff, 5px 5px 0px #ffb6c1; 
+}
+
+.login-form { padding: 20px 45px; display: flex; flex-direction: column; gap: 35px; }
+
+.login-input { 
+    padding: 16px 25px; border-radius: 35px; border: 4px solid #f8d7da; 
+    background-color: #fffafb; font-size: 18px; outline: none; color: #ff6b81; transition: all 0.2s; 
+}
+.login-input:focus { transform: scale(1.03); border-color: #ffb6c1; box-shadow: 0 0 15px rgba(255,182,193,0.4); }
+
+.login-btn { 
+    background: linear-gradient(180deg, #ff9a9e 0%, #ff6b81 100%); color: white; font-size: 24px; padding: 12px; 
+    border: 4px solid #fff; border-radius: 40px; cursor: pointer; box-shadow: 0 6px 0 #d6455a; 
+    font-weight: bold; letter-spacing: 8px; font-family: "ZCOOL KuaiLe", sans-serif; transition: 0.1s; margin-top: 10px;
+}
+.login-btn:hover { animation: jelly 0.6s; }
+.login-btn:active { transform: translateY(4px); box-shadow: 0 2px 0 #d6455a; }
+
+.loading-bar-wrapper { display: none; width: 90%; height: 24px; background: #fff; border-radius: 20px; margin: 25px auto; position: relative; border: 4px solid #ffb6c1; }
+.loading-progress { width: 0%; height: 100%; background: #ff6b81; border-radius: 15px; animation: loadingFill 2s forwards; }
+.loading-thumb { position: absolute; top: -22px; left: 0%; font-size: 32px; animation: thumbMove 2s forwards; }
+@keyframes loadingFill { to { width: 100%; } }
+@keyframes thumbMove { to { left: 88%; } }
+
+/* =========================================
+   3. 後台主介面樣式
+   ========================================= */
+header { 
+    background: linear-gradient(135deg, #ffc0cb 0%, #ffb6c1 100%); 
+    color: white; padding: 0 25px; height: 60px; 
+    display: flex; justify-content: space-between; align-items: center; 
+    font-size: 20px; font-weight: bold; border-bottom: 4px solid #f8d7da;
+}
+
+.logout-btn { 
+    cursor: pointer; font-size: 14px; background: rgba(255,255,255,0.4); 
+    padding: 6px 15px; border-radius: 20px; transition: 0.2s; color: #ff6b81; 
+}
+.logout-btn:hover { animation: jelly 0.6s; background: white; }
+
+.main-container { display: flex; flex: 1; overflow: hidden; }
+
+.sidebar { 
+    width: 220px; background-color: #fffaf0; border-right: 2px dashed #f8d7da; 
+    display: flex; flex-direction: column; padding-top: 20px; flex-shrink: 0; 
+}
+.menu-item { padding: 15px 25px; cursor: pointer; color: #ff85a1; transition: 0.2s; }
+.menu-item:hover { background-color: #ffe4e1; padding-left: 30px; color: #ff6b81; }
+.menu-item.active { background-color: #ffe4e1; font-weight: bold; border-left: 8px solid #ff6b81; color: #ff6b81; }
+/* 子選單樣式，確保商品匯率等頁面選單縮排正確 */
+.menu-item.sub-item { padding-left: 40px; font-size: 0.9em; }
+.menu-item.sub-item:hover { padding-left: 45px; }
+
+.content { flex: 1; padding: 30px; background-color: white; overflow-y: auto; }
+
+/* 搜尋列 */
+.search-bar { display: flex; align-items: center; margin-bottom: 25px; width: 100%; }
+.search-input { border: 2px solid #f8d7da; border-radius: 12px; padding: 8px 15px; outline: none; transition: 0.3s; margin-left: 10px; }
+.search-input:focus { border-color: #ffb6c1; box-shadow: 0 0 8px rgba(255,182,193,0.3); }
+
+/* 按鈕通用樣式 */
+.btn { padding: 8px 16px; border: none; border-radius: 20px; cursor: pointer; transition: 0.2s; font-weight: bold; }
+.btn:hover { animation: jelly 0.6s; }
+.btn:active { transform: scale(0.9); }
+
+.btn-new { background: linear-gradient(180deg, #ff9a9e, #ff6b81); color: white; padding: 12px 25px; box-shadow: 0 4px 0 #d6455a; }
+.btn-refresh { border: none; background: none; cursor: pointer; transition: 0.5s; font-size: 20px; color: #ffb6c1; }
+.btn-refresh:hover { transform: rotate(180deg); color: #ff6b81; }
+.btn-show { background: #fff; border: 2px solid #ffb6c1; color: #ff6b81; }
+.btn-edit { background: #fff; border: 2px solid #ffb6c1; color: #ff6b81; }
+.btn-del { background: #ffe4e1; color: #ff6b81; }
+.btn-convert { background: #bfaee3; color: white; border: none; border-radius: 15px; padding: 6px 15px; margin-left: 10px; cursor: pointer; font-weight: bold; }
+.btn-convert:hover { background: #a594d1; }
+
+/* 表格樣式 */
+.data-table { width: 100%; border-collapse: collapse; margin-top: 20px; background: white; border-radius: 15px; overflow: hidden; }
+.data-table th { background-color: #ffedef; color: #ff6b81; border: 1px solid #f8d7da; padding: 15px; }
+.data-table td { border: 1px solid #f8d7da; padding: 12px; text-align: center; color: #666; }
+.data-table tr:hover td { background-color: #fff5f6; }
+/* 匯率表格特別樣式 */
+.header-pink { background-color: #ffe4e1 !important; color: #d6455a !important; }
+
+/* 蛋糕縮圖 & 圖片放大效果 */
+.cake-img { 
+    width: 60px; height: 60px; object-fit: cover; border-radius: 15px; 
+    border: 3px solid #fff; box-shadow: 0 3px 8px rgba(255,182,193,0.3); 
+    transition: 0.3s; cursor: zoom-in;
+}
+.cake-img:hover { transform: scale(1.15) rotate(2deg); filter: brightness(0.9); }
+
+/* 幣別下拉選單 */
+.currency-select {
+    padding: 8px; border: 2px solid #ffb6c1; border-radius: 10px; outline: none; color: #555; font-size: 16px;
+}
+
+/* =========================================
+   4. 彈跳視窗 (Modal) 基礎樣式
+   ========================================= */
+.modal-overlay {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background-color: rgba(255, 192, 203, 0.4); 
+    display: none; justify-content: center; align-items: center; 
+    z-index: 20000;
+    backdrop-filter: blur(5px); 
+}
+.modal-box {
+    background: #fff; width: 420px; border-radius: 30px; border: 6px solid #ffedef; overflow: hidden;
+    box-shadow: 0 20px 50px rgba(255,107,129,0.2);
+    animation: cakePop 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    max-width: 90%;
+}
+@keyframes cakePop { from { transform: scale(0.7) translateY(50px); opacity: 0; } to { transform: scale(1) translateY(0); opacity: 1; } }
+
+.modal-header { background: #ffedef; padding: 20px; color: #ff6b81; font-weight: bold; font-size: 20px; border-bottom: 2px dashed #f8d7da; display: flex; justify-content: space-between; align-items: center; }
+.modal-content-area { padding: 25px; display: flex; flex-direction: column; gap: 12px; max-height: 70vh; overflow-y: auto; }
+.modal-footer { padding: 5px 25px 25px; display: flex; justify-content: flex-end; gap: 10px; }
+.close-modal { cursor: pointer; font-size: 24px; color: #ffb6c1; }
+
+.form-group { display: flex; flex-direction: column; gap: 5px; margin-bottom: 10px; }
+.form-group label { color: #ff6b81; font-weight: bold; }
+
+/* =========================================
+   5. 新增商品出入庫專用樣式 (舊版/庫存頁面用)
+   ========================================= */
+.modal-form-row {
+    display: flex;
+    align-items: center;
+    margin-bottom: 15px;
+    gap: 15px;
+}
+.modal-form-row label {
+    width: 90px;
+    font-weight: bold;
+    color: #666;
+    text-align: right;
+    flex-shrink: 0;
+}
+.stepper-group {
+    display: flex;
+    align-items: center;
+    border: 2px solid #f8d7da;
+    border-radius: 12px;
+    overflow: hidden;
+    width: fit-content;
+    background: white;
+}
+.modal-textarea {
+    flex: 1;
+    height: 100px;
+    resize: none;
+    border: 2px solid #f8d7da;
+    border-radius: 15px;
+    padding: 12px;
+    outline: none;
+    font-size: 14px;
+    color: #666;
+    transition: 0.3s;
+}
+.modal-textarea:focus { border-color: #ffb6c1; box-shadow: 0 0 8px rgba(255,182,193,0.2); }
+
+.btn-confirm { 
+    background-color: #ffd966 !important; /* 黃色 */
+    color: #5b4a00 !important; 
+    box-shadow: 0 4px 0 #e6c300 !important; 
+}
+.btn-cancel { 
+    background-color: #b4a7d6 !important; /* 紫色 */
+    color: white !important; 
+    box-shadow: 0 4px 0 #8e7cc3 !important; 
+}
+
+/* =========================================
+   6. 新增：仿 UI 截圖的模態視窗專用樣式 (New!)
+   ========================================= */
+#editModal .modal-box, #stockModal .modal-box {
+    width: 480px; 
+    border-radius: 12px; /* 較為方正的圓角，仿 UI */
+    padding: 0; 
+    border: none;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+}
+#editModal .modal-header, #stockModal .modal-header {
+    background: white;
+    border-bottom: 1px solid #eee;
+    padding: 15px 20px;
+    font-size: 18px;
+    color: #333;
+}
+#editModal .modal-content-area, #stockModal .modal-content-area {
+    padding: 20px 30px;
+    gap: 20px; 
+}
+.form-row {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+.form-row label {
+    width: 80px; 
+    text-align: right;
+    font-weight: bold;
+    color: #555;
+    font-size: 15px;
+    flex-shrink: 0;
+}
+.form-input {
+    flex: 1;
+    padding: 8px 12px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    font-size: 14px;
+    outline: none;
+    transition: 0.2s;
+}
+.form-input:focus { border-color: #b4a7d6; }
+
+.stepper-wrapper {
+    display: flex;
+    align-items: center;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    overflow: hidden;
+    width: 140px;
+}
+.stepper-btn {
+    width: 35px;
+    height: 35px;
+    background: #f9f9f9;
+    border: none;
+    cursor: pointer;
+    font-size: 16px;
+    color: #555;
+    display: flex; justify-content: center; align-items: center;
+}
+.stepper-btn:hover { background: #eee; }
+.stepper-input {
+    flex: 1;
+    border: none;
+    text-align: center;
+    font-size: 15px;
+    outline: none;
+    height: 35px;
+    width: 50px;
+}
+.stepper-input::-webkit-outer-spin-button,
+.stepper-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+
+.image-upload-container {
+    flex: 1;
+    height: 120px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    position: relative;
+    cursor: pointer;
+    overflow: hidden;
+    background: #fafafa;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    transition: 0.2s;
+}
+.image-upload-container:hover {
+    border-color: #b4a7d6;
+    background: #f4f0ff;
+}
+.upload-placeholder {
+    font-size: 30px;
+    color: #aaa;
+    pointer-events: none; 
+}
+.image-preview {
+    width: 100%;
+    height: 100%;
+    object-fit: cover; 
+    display: none; 
+}
+
+#editModal .modal-footer, #stockModal .modal-footer {
+    padding: 15px 30px 25px;
+    border-top: none;
+    justify-content: flex-end;
+    gap: 15px;
+}
+
+/* =========================================
+   7. 通用燈箱 (commonModal) 的特殊微調
+   ========================================= */
+#commonModal .modal-container {
+    background: white;
+    border-radius: 20px;
+    padding: 20px;
+    max-width: 500px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+}

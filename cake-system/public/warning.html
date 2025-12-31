@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <title>庫存警示系統</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+    <style>
+        /* =========================================
+           CSS 樣式整合 (確保 UI 漂亮)
+           ========================================= */
+        :root {
+            --primary-purple: #9b59b6;
+            --primary-blue: #3498db;
+            --primary-red: #e74c3c;
+            --bg-pink: #fce4ec;
+        }
+
+        body { font-family: "Microsoft JhengHei", sans-serif; margin: 0; background-color: #fffafb; }
+
+        /* 標籤切換按鈕 */
+        .tab-btn {
+            padding: 10px 20px; border: 1px solid #ddd; background: #fff; cursor: pointer;
+            border-radius: 5px; margin-right: 5px; font-weight: bold; color: #666;
+            transition: 0.3s; display: inline-flex; align-items: center;
+        }
+        .tab-btn.active { color: white; border-color: transparent; transform: translateY(-2px); box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .tab-low.active { background: var(--primary-purple); }
+        .tab-soon.active { background: var(--primary-blue); }
+        .tab-expired.active { background: var(--primary-red); }
+
+        .badge { background: rgba(0,0,0,0.1); padding: 2px 8px; border-radius: 10px; font-size: 12px; margin-left: 8px; }
+
+        /* 內容區塊控制 */
+        .tab-content { display: none; animation: fadeIn 0.4s; }
+        .tab-content.active { display: block; }
+
+        /* 表格樣式優化 */
+        .data-table { width: 100%; border-collapse: collapse; margin-top: 10px; background: white; border-radius: 8px; overflow: hidden; }
+        .data-table th { background-color: #fff0f3; color: #ff4d6d; padding: 12px; text-align: left; border-bottom: 2px solid #ffe0e6; }
+        .data-table td { padding: 12px; border-bottom: 1px solid #eee; vertical-align: middle; }
+
+        .product-img { width: 50px; height: 50px; object-fit: cover; border-radius: 5px; border: 1px solid #eee; }
+
+        /* 操作按鈕 */
+        .action-btn {
+            border: none; padding: 6px 14px; border-radius: 20px;
+            color: white; font-size: 13px; cursor: pointer;
+            transition: 0.2s; display: inline-flex; align-items: center; gap: 5px;
+        }
+        .action-btn:hover { transform: scale(1.05); filter: brightness(1.1); }
+        .btn-restock { background-color: var(--primary-purple); }
+        .btn-sale { background-color: #f39c12; }
+        .btn-trash { background-color: var(--primary-red); }
+        .btn-done { background-color: #27ae60; cursor: default; }
+
+        .text-red { color: var(--primary-red); font-weight: bold; }
+        .text-orange { color: #f39c12; font-weight: bold; }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    </style>
+</head>
+<body>
+    <header>
+        <div>庫存管理系統 —— 庫存警示</div>
+        <div class="logout-btn" onclick="location.href='index.html'">登出</div>
+    </header>
+
+    <div class="main-container">
+        <div class="sidebar">
+            <div class="menu-item" onclick="location.href='dashboard.html'">首頁</div>
+            <div class="menu-item" onclick="location.href='dashboard.html'">商品管理</div>
+            <div class="menu-item" onclick="location.href='stock.html'">庫存管理</div>
+            <div class="menu-item sub-item" onclick="location.href='rate.html'">商品匯率</div>
+            <div class="menu-item sub-item active">庫存警示</div>
+            <div class="menu-item" onclick="location.href='makecake.html'">蛋糕製作</div>
+        </div>
+        
+        <div class="content">
+            <div style="display: flex; align-items: center; margin-bottom: 20px;">
+                <div class="warning-tabs" style="flex: 1;">
+                    <button class="tab-btn tab-low active" onclick="switchTab('low');loadWarningPage('low');">
+                        <i class="fas fa-box-open"></i> 低庫存警示 <span class="badge" id="count-low">0</span>
+                    </button>
+                    <button class="tab-btn tab-soon" onclick="switchTab('soon');loadWarningPage('soon');">
+                        <i class="fas fa-hourglass-half"></i> 即期商品檢查 <span class="badge" id="count-soon">0</span>
+                    </button>
+                    <button class="tab-btn tab-expired" onclick="switchTab('expired');loadWarningPage('expired');">
+                        <i class="fas fa-trash-alt"></i> 過期商品檢查 <span class="badge" id="count-expired">0</span>
+                    </button>
+                </div>
+                
+                <button class="btn-refresh" onclick="loadAllData()" title="重新整理" style="border:none; background:none; font-size:20px; cursor:pointer; color:#666;">
+                    <i class="fas fa-sync-alt"></i>
+                </button>
+            </div>
+            
+            <div id="view-low" class="tab-content active">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>編號</th><th>商品照片</th><th>商品ID</th><th>商品名字</th>
+                            <th>剩餘庫存</th>
+                        </tr>
+                    </thead>
+                    <tbody id="list-low"></tbody>
+                </table>
+            </div>
+
+            <div id="view-soon" class="tab-content">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>編號</th><th>商品照片</th><th>商品ID</th><th>商品名字</th>
+                            <th>即期庫存</th><th>到期時間</th><th>剩餘天數</th>
+                        </tr>
+                    </thead>
+                    <tbody id="list-soon"></tbody>
+                </table>
+            </div>
+
+            <div id="view-expired" class="tab-content">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>編號</th><th>商品照片</th><th>商品ID</th><th>商品名字</th>
+                            <th>到期時間</th><th>檢查日期</th><th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="list-expired"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* =========================================
+           JavaScript 核心邏輯
+           ========================================= */
+
+        // 1. 準備假資料 (Fallback Data)
+        const MOCK_LOW_STOCK = [
+            { cake: { id: 1, name: "草莓鮮奶油蛋糕", image: "cake1.jpg" }, quantity: 3, warningTime: "10:20" },
+            { cake: { id: 5, name: "宇治抹茶捲", image: "cake5.jpg" }, quantity: 1, warningTime: "09:45" }
+        ];
+
+        const MOCK_EXPIRY = {
+            soon: [
+                { cake: { id: 10, name: "經典黑森林", image: "cake10.jpg" }, quantity: 5, expiryDate: "2025-12-26", diffDays: 3, warningTime: "未發送" }
+            ],
+            expired: [
+                { cake: { id: 22, name: "法式檸檬塔", image: "cake22.jpg" }, quantity: 2, expiryDate: "2025-12-24", warningTime: "2025/12/26" }
+            ]
+        };
+
+        // 頁面載入完成後執行
+        document.addEventListener('DOMContentLoaded', loadAllData);
+
+        async function loadAllData() {
+            let lowData = [], expiryData = { soon: [], expired: [] };
+
+            console.log("開始載入資料...");
+
+            try {
+                const controller = new AbortController();
+                const timeoutId = setTimeout(() => controller.abort(), 2000);
+
+                const resLow = await fetch('/api/warnings/low-stock', { signal: controller.signal });
+                const resExpiry = await fetch('/api/warnings/expiry', { signal: controller.signal });
+
+                if (resLow.ok && resExpiry.ok) {
+                    lowData = await resLow.json();
+                    expiryData = await resExpiry.json();
+                    console.log("API 資料載入成功");
+                } else {
+                    throw new Error("API 回傳異常");
+                }
+            } catch (err) {
+                console.warn("無法連接伺服器或發生錯誤，改用假資料呈現。");
+                lowData = MOCK_LOW_STOCK;
+                expiryData = MOCK_EXPIRY;
+            }
+
+            renderTable('list-low', lowData, 'low');
+            renderTable('list-soon', expiryData.soon, 'soon');
+            renderTable('list-expired', expiryData.expired, 'expired');
+
+            document.getElementById('count-low').innerText = lowData.length;
+            document.getElementById('count-soon').innerText = expiryData.soon.length;
+            document.getElementById('count-expired').innerText = expiryData.expired.length;
+        }
+
+        // 通用的表格渲染函式
+        function renderTable(elementId, data, type) {
+            const tbody = document.getElementById(elementId);
+            if (!tbody) return;
+
+            if (!data || data.length === 0) {
+                const cols = type === 'expired' ? 7 : (type === 'soon' ? 9 : 7);
+                tbody.innerHTML = `<tr><td colspan="${cols}" style="text-align:center; color:#999; padding:30px;">目前沒有資料 ✅</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = data.map((item, i) => {
+                const imgPath = `images/${item.cake.image}`;
+                const cakeID = `M${String(item.cake.id).padStart(3, '0')}`;
+                
+                if (type === 'low') {
+                    return `<tr>
+                        <td>${i + 1}</td>
+                        <td><img src="${imgPath}" class="product-img" onerror="this.src='https://placehold.co/50?text=Cake'"></td>
+                        <td>${cakeID}</td><td>${item.cake.name}</td>
+                        <td style="color:#d63384; font-weight:bold;">${item.quantity}</td>
+                        <td>${item.warningTime || '剛剛'}</td>
+                        <td><button class="action-btn btn-restock" onclick="handleAction(this)"><i class="fas fa-truck-loading"></i> 補貨</button></td>
+                    </tr>`;
+                } else if (type === 'soon') {
+                    return `<tr>
+                        <td>${i + 1}</td>
+                        <td><img src="${imgPath}" class="product-img" onerror="this.src='https://placehold.co/50?text=Cake'"></td>
+                        <td>${cakeID}</td><td>${item.cake.name}</td>
+                        <td>${item.quantity}</td><td>${item.expiryDate}</td>
+                        <td class="text-orange">剩 ${item.diffDays} 天</td><td>${item.warningTime || '未發送'}</td>
+                        <td><button class="action-btn btn-sale" onclick="handleAction(this)"><i class="fas fa-tags"></i> 促銷</button></td>
+                    </tr>`;
+                } else {
+                    // 已修改：刪除過期庫存欄位，調整到期時間與檢查日期
+                    return `<tr>
+                        <td>${i + 1}</td>
+                        <td><img src="${imgPath}" class="product-img" onerror="this.src='https://placehold.co/50?text=Cake'"></td>
+                        <td>${cakeID}</td><td>${item.cake.name}</td>
+                        <td class="text-red">${item.expiryDate}</td>
+                        <td>${item.warningTime || '2025/12/26'}</td>
+                        <td><button class="action-btn btn-trash" onclick="handleAction(this)"><i class="fas fa-trash"></i> 報廢</button></td>
+                    </tr>`;
+                }
+            }).join('');
+        }
+
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+            document.getElementById(`view-${tabName}`).classList.add('active');
+            document.querySelector(`.tab-${tabName}`).classList.add('active');
+        }
+
+        function handleAction(btn) {
+            if(!confirm("確定要執行此操作嗎？")) return;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+            btn.disabled = true;
+            setTimeout(() => {
+                btn.className = 'action-btn btn-done';
+                btn.innerHTML = '<i class="fas fa-check"></i> 已完成';
+            }, 600);
+        }
+        
+    </script>
+    <script src="script.js"></script>
+</body>
+</html>

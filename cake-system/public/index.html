@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <title>蛋糕庫存系統</title>
+    <link href="https://fonts.googleapis.com/css2?family=Mochiy+Pop+P+One&family=M+Plus+Rounded+1c:wght@800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        /* 針對 index 頁面標題的特別加強樣式 */
+        .login-header {
+            font-family: 'Mochiy Pop P One', 'M Plus Rounded 1c', sans-serif;
+            font-size: 46px; 
+            color: #ff6b81;
+            letter-spacing: 2px;
+            padding: 40px 20px 10px;
+            
+            text-shadow: 
+                3px 3px 0px #fff, 
+                -1px -1px 0px #fff,  
+                1px -1px 0px #fff,
+                -1px  1px 0px #fff,
+                0px  4px 0px #fff,
+                6px 6px 0px #ffb6c1; 
+            
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .header-icon {
+            font-size: 38px;
+            filter: drop-shadow(2px 2px 0px white);
+        }
+
+        .kawaii-style {
+            padding-top: 10px;
+        }
+    </style>
+</head>
+<body class="login-body">
+
+    <div class="login-card kawaii-style">
+        <div class="login-header">
+            <span class="header-icon"></span>
+            蛋糕庫存系統
+            <span class="header-icon"></span>
+        </div>
+
+        <div class="login-form">
+            <div class="input-group">
+                <input type="text" class="login-input" placeholder="請輸入帳號">
+            </div>
+            <div class="input-group">
+                <input type="password" class="login-input" placeholder="請輸入密碼">
+            </div>
+            
+            <div class="login-btn-container">
+                <button id="loginBtn" class="login-btn" onclick="startLoginAnimation()">
+                    登 入
+                </button>
+                
+                <div class="loading-bar-wrapper" id="loadingBar">
+                    <div class="loading-progress"></div>
+                    <div class="loading-thumb">🍰</div> 
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        function startLoginAnimation() {
+            const btn = document.getElementById('loginBtn');
+            const bar = document.getElementById('loadingBar');
+            
+            // 1. 立即顯示進度條
+            btn.style.display = 'none';
+            bar.style.display = 'block';
+            
+            // 2. 這裡設定 2000ms (2秒) 是為了對齊 CSS 的 animation: loadingFill 2s
+            // 進度條到底的瞬間，直接執行跳轉
+            setTimeout(() => {
+                // 如果你有寫 handleLogin 且裡面有 fetch 或邏輯，請確保它不會再設一次延遲
+                if (typeof handleLogin === 'function') {
+                    handleLogin(); 
+                } else {
+                    window.location.href = 'dashboard.html';
+                }
+            }, 2000); // 確保與 CSS 動畫時間 2s 完全一致
+        }
+    </script>
+</body>
+</html>

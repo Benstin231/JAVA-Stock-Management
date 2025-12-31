@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <title>庫存管理</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <header>
+        <div>庫存管理系統 —— 庫存管理</div>
+        <div class="logout-btn" onclick="location.href='index.html'">登出</div>
+    </header>
+    <div class="main-container">
+        <div class="sidebar">
+            <div class="menu-item" onclick="location.href='dashboard.html'">首頁</div>
+            <div class="menu-item" onclick="location.href='dashboard.html'">商品管理</div>
+            <div class="menu-item group-title active">▼ 庫存管理</div>
+            <div class="menu-item sub-item" onclick="location.href='rate.html'">商品匯率</div>
+            <div class="menu-item sub-item" onclick="location.href='warning.html'">庫存警示</div>
+            <div class="menu-item" onclick="location.href='makecake.html'">蛋糕製作</div>
+        </div>
+        <div class="content">
+            <div class="search-bar">
+                <label>倉庫查詢：</label> <input type="text" placeholder="商品ID/名稱" class="search-input"> 
+                
+                <div style="margin-left: auto; display: flex; align-items: center; gap: 20px;">
+                    <button class="btn-refresh" onclick="location.reload()" title="重新整理" style="background:none; border:none; cursor:pointer; font-size:20px; color:#ffb6c1; display: flex; align-items: center;">
+                        <i class="fas fa-sync-alt"></i>
+                    </button>
+                    <button class="btn btn-new" style="background-color: #bfaee3; margin:0;" onclick="openStockModal()">新增商品出入庫</button>
+                </div>
+            </div>
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>選取</th>
+                        <th>商品照片</th>
+                        <th>商品ID</th>
+                        <th>商品名字</th>
+                        <th>目前庫存數量</th>
+                        <th>出入庫詳情</th>
+                        <th>按鈕</th>
+                        <th>更新時間</th>
+                    </tr>
+                </thead>
+                <tbody id="stockListBody"></tbody>
+            </table>
+        </div>
+    </div>
+    
+    <div id="stockModal" class="modal-overlay" style="display: none;">
+        <div class="modal-box">
+            <div class="modal-header">
+                <span id="stockModalTitle">商品出入庫作業</span>
+                <span onclick="document.getElementById('stockModal').style.display='none'" style="font-size:28px; cursor:pointer; color:#aaa; float:right;">&times;</span>
+            </div>
+            
+            <div class="modal-content-area">
+                <div class="form-row">
+                    <label>商品 ID：</label>
+                    <input type="text" id="stockCakeId" class="form-input" placeholder="請輸入 ID (例如: 1)">
+                </div>
+
+                <div class="form-row">
+                    <label>操作類型：</label>
+                    <select id="stockType" class="form-input">
+                        <option value="入庫">入庫 (Inbound)</option>
+                        <option value="出庫">出庫 (Outbound)</option>
+                    </select>
+                </div>
+
+                <div class="form-row">
+                    <label>異動數量：</label>
+                    <div class="stepper-wrapper">
+                        <button class="stepper-btn" onclick="updateStockModalStepper(-1)">－</button>
+                        <input type="number" id="stockAmount" class="stepper-input" value="10">
+                        <button class="stepper-btn" onclick="updateStockModalStepper(1)">＋</button>
+                    </div>
+                </div>
+
+                <div class="form-row" style="align-items: flex-start;">
+                    <label>備註說明：</label>
+                    <textarea id="stockNote" class="form-input" style="height: 60px; resize: none;" placeholder="例如：進貨補庫..."></textarea>
+                </div>
+
+                </div>
+
+            <div class="modal-footer" style="display: flex; justify-content: flex-end; gap: 15px; padding-top: 20px; border-top: 1px solid #eee; margin-top: 10px;">
+                <button onclick="document.getElementById('stockModal').style.display='none'" 
+                        style="padding: 10px 24px; border-radius: 20px; border: none; background: #eee; color: #666; cursor: pointer; font-size: 16px;">
+                    取消
+                </button>
+                <button onclick="confirmStockAction()" 
+                        style="padding: 10px 24px; border-radius: 20px; border: none; background: #ffb6c1; color: white; font-weight: bold; cursor: pointer; font-size: 16px; box-shadow: 0 4px 10px rgba(255, 182, 193, 0.4); display: block;">
+                    確認送出
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="commonModal" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-header">
+                <span id="modalTitle">標題</span>
+                <span class="close-modal" onclick="closeModal()">×</span>
+            </div>
+            <div id="modalContent" class="modal-content-area"></div>
+            <div class="modal-footer"></div>
+        </div>
+    </div>
+    
+    <script src="script.js"></script>
+
+    <script>
+        function openStockModal() {
+            // 重置欄位
+            const idInput = document.getElementById('stockCakeId');
+            if(idInput) idInput.value = '';
+            const amtInput = document.getElementById('stockAmount');
+            if(amtInput) amtInput.value = '10';
+            
+            // 已移除圖片重置邏輯
+
+            const modal = document.getElementById('stockModal');
+            if(modal) {
+                modal.style.display = 'flex';
+            } else {
+                alert("錯誤：找不到視窗元件 (stockModal)，請檢查 HTML");
+            }
+        }
+    </script>
+</body>
+</html>

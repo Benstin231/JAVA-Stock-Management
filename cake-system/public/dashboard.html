@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <title>商品管理</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <header>
+        <div>庫存管理系統 —— 商品管理</div>
+        <div class="logout-btn" onclick="location.href='index.html'">登出</div>
+    </header>
+
+    <div class="main-container">
+        <div class="sidebar">
+            <div class="menu-item" onclick="location.href='dashboard.html'">首頁</div>
+            <div class="menu-item active">商品管理</div>
+            
+            <div class="menu-item group-title" onclick="location.href='stock.html'">▼ 庫存管理</div>
+            <div class="menu-item sub-item" onclick="location.href='rate.html'">商品匯率</div>
+            <div class="menu-item sub-item" onclick="location.href='warning.html'">庫存警示</div>
+            
+            <div class="menu-item" onclick="location.href='makecake.html'">蛋糕製作</div>
+        </div>
+
+        <div class="content">
+            <div class="search-bar">
+                <label>查詢：</label> <input type="text" placeholder="商品ID/名稱" class="search-input"> 
+                
+                <div style="margin-left: auto; display: flex; align-items: center; gap: 20px;">
+                    <button class="btn-refresh" onclick="location.reload()" title="重新整理" style="background:none; border:none; cursor:pointer; font-size:20px; color:#ffb6c1; display: flex; align-items: center;">
+                        <i class="fas fa-sync-alt"></i>
+                    </button>
+                    <button class="btn btn-new" style="margin:0;" onclick="openEditModal()">新增商品</button>
+                </div>
+            </div>
+
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>商品照片</th>
+                        <th>商品ID</th>
+                        <th>商品名字</th>
+                        <th>最終價格</th>
+                        <th>是否上架</th>
+                        <th>商品細節</th>
+                        <th>按鈕</th>
+                        <th>更新時間</th>
+                    </tr>
+                </thead>
+                <tbody id="cakeListBody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div id="editModal" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-header">
+                <span id="editModalTitle">新增商品資料</span>
+                <span class="close-modal" onclick="document.getElementById('editModal').style.display='none'" style="font-size:24px; cursor:pointer; color:#aaa;">&times;</span>
+            </div>
+            
+            <div class="modal-content-area">
+                <input type="hidden" id="editId">
+                
+                <div class="form-row">
+                    <label>產品名稱：</label>
+                    <input type="text" id="editName" class="form-input" placeholder="例如：年輕18歲乳霜">
+                </div>
+
+                <div class="form-row">
+                    <label>銷售價格：</label>
+                    <input type="number" id="editPrice" class="form-input" placeholder="輸入金額">
+                </div>
+
+                <div class="form-row">
+                    <label>庫存數量：</label>
+                    <div class="stepper-wrapper">
+                        <button type="button" class="stepper-btn" onclick="updateStockStepper(-1)">－</button>
+                        <input type="number" id="editStock" class="stepper-input" value="0">
+                        <button type="button" class="stepper-btn" onclick="updateStockStepper(1)">＋</button>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <label>保存期限：</label>
+                    <input type="date" id="editExpiry" class="form-input">
+                </div>
+
+                <div class="form-row" style="align-items: flex-start;">
+                    <label style="margin-top: 10px;">商品圖片：</label>
+                    <div class="image-upload-container" onclick="document.getElementById('uploadInput').click()">
+                        <div id="uploadPlaceholder" class="upload-placeholder">＋</div>
+                        <img id="imagePreview" class="image-preview" src="">
+                    </div>
+                    <input type="file" id="uploadInput" accept="image/*" style="display: none;" onchange="previewUploadImage(this)">
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn btn-del" style="background:#f0f0f0; color:#666;" onclick="document.getElementById('editModal').style.display='none'">取消</button>
+                <button class="btn btn-new" onclick="confirmProduct('儲存')">確定</button>
+            </div>
+        </div>
+    </div>
+    <div id="commonModal" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-header">
+                <span id="modalTitle">標題</span>
+                <span class="close-modal" onclick="closeModal()">×</span>
+            </div>
+            <div id="modalContent" class="modal-content-area"></div>
+            <div class="modal-footer">
+                 <button class="btn btn-new" onclick="closeModal()">關閉</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

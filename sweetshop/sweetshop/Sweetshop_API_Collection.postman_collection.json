@@ -1,0 +1,595 @@
+{
+	"info": {
+		"_postman_id": "sweetshop-api-2024",
+		"name": "Sweetshop API Collection",
+		"description": "完整的 Sweetshop API 測試集合，包含 Service A (Cakes)、Service B (Stocks) 和 Service C (Warnings)",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "Service A - Cakes (產品目錄)",
+			"item": [
+				{
+					"name": "1. 建立新蛋糕",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"草莓蛋糕\",\n  \"price\": 450,\n  \"description\": \"新鮮草莓搭配香濃奶油\",\n  \"isAvailable\": true,\n  \"expireDate\": \"2026-01-20\"\n}"
+						},
+						"url": {
+							"raw": "http://localhost:8080/api/cakes",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"api",
+								"cakes"
+							]
+						},
+						"description": "建立新的蛋糕產品（不含庫存資訊，預設 stock=0）"
+					},
+					"response": []
+				},
+				{
+					"name": "2. 查詢所有蛋糕",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:8080/api/cakes",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"api",
+								"cakes"
+							]
+						},
+						"description": "取得所有蛋糕列表（不含庫存資訊）"
+					},
+					"response": []
+				},
+				{
+					"name": "3. 查詢特定蛋糕",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:8080/api/cakes/1",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"api",
+								"cakes",
+								"1"
+							]
+						},
+						"description": "根據 ID 查詢蛋糕詳細資訊（不含庫存）"
+					},
+					"response": []
+				},
+				{
+					"name": "4. 更新蛋糕資訊",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"特級草莓蛋糕\",\n  \"price\": 500,\n  \"description\": \"頂級草莓搭配進口奶油\"\n}"
+						},
+						"url": {
+							"raw": "http://localhost:8080/api/cakes/1",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"api",
+								"cakes",
+								"1"
+							]
+						},
+						"description": "更新蛋糕產品資訊（不能更新庫存）"
+					},
+					"response": []
+				},
+				{
+					"name": "5. 刪除蛋糕",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:8080/api/cakes/1",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"api",
+								"cakes",
+								"1"
+							]
+						},
+						"description": "刪除指定的蛋糕產品"
+					},
+					"response": []
+				}
+			],
+			"description": "Service A: 產品目錄管理 API（不含庫存資訊）"
+		},
+		{
+			"name": "Service B - Stocks (庫存管理)",
+			"item": [
+				{
+					"name": "1. 查詢庫存",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:8080/api/stocks/1",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"api",
+								"stocks",
+								"1"
+							]
+						},
+						"description": "查詢指定產品的庫存資訊（含完整產品資訊 + 庫存）"
+					},
+					"response": []
+				},
+				{
+					"name": "2. 查詢所有庫存",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:8080/api/stocks",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"api",
+								"stocks"
+							]
+						},
+						"description": "查詢所有產品的庫存資訊"
+					},
+					"response": []
+				},
+				{
+					"name": "3. 商品入庫/進貨",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"productId\": 1,\n  \"quantity\": 50\n}"
+						},
+						"url": {
+							"raw": "http://localhost:8080/api/stocks/inbound",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"api",
+								"stocks",
+								"inbound"
+							]
+						},
+						"description": "商品入庫，增加庫存數量"
+					},
+					"response": []
+				},
+				{
+					"name": "4. 商品出庫/銷售",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"productId\": 1,\n  \"quantity\": 10\n}"
+						},
+						"url": {
+							"raw": "http://localhost:8080/api/stocks/outbound",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"api",
+								"stocks",
+								"outbound"
+							]
+						},
+						"description": "商品出庫，減少庫存數量"
+					},
+					"response": []
+				},
+				{
+					"name": "5. 直接調整庫存",
+					"request": {
+						"method": "PUT",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:8080/api/stocks/1?stock=100",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"api",
+								"stocks",
+								"1"
+							],
+							"query": [
+								{
+									"key": "stock",
+									"value": "100",
+									"description": "新的庫存數量"
+								}
+							]
+						},
+						"description": "直接設定產品的庫存數量"
+					},
+					"response": []
+				},
+				{
+					"name": "6. 庫存資產估值",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:8080/api/stocks/valuation",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"api",
+								"stocks",
+								"valuation"
+							]
+						},
+						"description": "計算所有商品的庫存總價值（單價 × 庫存量）"
+					},
+					"response": []
+				},
+				{
+					"name": "7. 取得匯率資訊",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:8080/api/stocks/exchange-rates",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"api",
+								"stocks",
+								"exchange-rates"
+							]
+						},
+						"description": "取得可用的貨幣匯率資訊（美金、日幣、人民幣）"
+					},
+					"response": []
+				}
+			],
+			"description": "Service B: 庫存管理 API（含完整產品資訊 + 庫存）"
+		},
+		{
+			"name": "Service C - Warnings (監控預警)",
+			"item": [
+				{
+					"name": "1. 檢查低庫存商品",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:8080/api/warnings/low-stock",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"api",
+								"warnings",
+								"low-stock"
+							]
+						},
+						"description": "列出所有庫存低於或等於 5 的商品"
+					},
+					"response": []
+				},
+				{
+					"name": "2. 檢查即期/過期商品",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:8080/api/warnings/expiry",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"api",
+								"warnings",
+								"expiry"
+							]
+						},
+						"description": "列出所有 30 天內到期或已過期的商品"
+					},
+					"response": []
+				},
+				{
+					"name": "3. 發送預警通知 Email",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:8080/api/warnings/notify?targetEmail=admin@example.com",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"api",
+								"warnings",
+								"notify"
+							],
+							"query": [
+								{
+									"key": "targetEmail",
+									"value": "admin@example.com",
+									"description": "接收預警報告的 Email 地址"
+								}
+							]
+						},
+						"description": "發送包含低庫存和即期商品的 HTML 預警報告到指定 Email"
+					},
+					"response": []
+				}
+			],
+			"description": "Service C: 監控預警 API（依賴 Service B 的庫存數據）"
+		},
+		{
+			"name": "完整測試流程範例",
+			"item": [
+				{
+					"name": "步驟 1: 建立產品",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"巧克力蛋糕\",\n  \"price\": 380,\n  \"description\": \"濃郁巧克力口味\",\n  \"isAvailable\": true,\n  \"expireDate\": \"2025-12-30\"\n}"
+						},
+						"url": {
+							"raw": "http://localhost:8080/api/cakes",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"api",
+								"cakes"
+							]
+						},
+						"description": "Service A: 建立產品（stock 預設為 0）"
+					},
+					"response": []
+				},
+				{
+					"name": "步驟 2: 查詢產品（無庫存）",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:8080/api/cakes/1",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"api",
+								"cakes",
+								"1"
+							]
+						},
+						"description": "Service A: 查詢產品資訊（回傳不含 stock 欄位）"
+					},
+					"response": []
+				},
+				{
+					"name": "步驟 3: 設定初始庫存",
+					"request": {
+						"method": "PUT",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:8080/api/stocks/1?stock=100",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"api",
+								"stocks",
+								"1"
+							],
+							"query": [
+								{
+									"key": "stock",
+									"value": "100"
+								}
+							]
+						},
+						"description": "Service B: 設定產品庫存為 100"
+					},
+					"response": []
+				},
+				{
+					"name": "步驟 4: 查詢庫存（含庫存）",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:8080/api/stocks/1",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"api",
+								"stocks",
+								"1"
+							]
+						},
+						"description": "Service B: 查詢產品資訊（回傳含 stock 欄位）"
+					},
+					"response": []
+				},
+				{
+					"name": "步驟 5: 商品銷售（出庫）",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"productId\": 1,\n  \"quantity\": 95\n}"
+						},
+						"url": {
+							"raw": "http://localhost:8080/api/stocks/outbound",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"api",
+								"stocks",
+								"outbound"
+							]
+						},
+						"description": "Service B: 賣出 95 個（庫存降至 5）"
+					},
+					"response": []
+				},
+				{
+					"name": "步驟 6: 檢查低庫存預警",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:8080/api/warnings/low-stock",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"api",
+								"warnings",
+								"low-stock"
+							]
+						},
+						"description": "Service C: 檢查低庫存（應該出現剛才的產品）"
+					},
+					"response": []
+				},
+				{
+					"name": "步驟 7: 檢查即期商品",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:8080/api/warnings/expiry",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"api",
+								"warnings",
+								"expiry"
+							]
+						},
+						"description": "Service C: 檢查即期商品（expireDate 在 30 天內）"
+					},
+					"response": []
+				}
+			],
+			"description": "完整的測試流程：建立產品 → 設定庫存 → 銷售 → 檢查預警"
+		}
+	],
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "http://localhost:8080",
+			"type": "string"
+		}
+	]
+}
