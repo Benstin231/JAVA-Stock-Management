@@ -46,7 +46,7 @@ public class StockService {
                 .collect(Collectors.toList());
 
         long successCount = results.stream().filter(r -> "SUCCESS".equals(r.getStatus())).count();
-        long failureCount = results.stream().filter(r -> "FAILURE".equals(r.getStatus())).count();
+        long failureCount = results.size() - successCount;
 
         log.info("入庫處理完成 - 成功: {}, 失敗: {}", successCount, failureCount);
 
@@ -65,8 +65,14 @@ public class StockService {
 
             Product product = productRepository.updateStock(item.getProductId(), item.getQuantity());
             return BatchOperationResponse.OperationResult.success(product.getId(), product.getStock());
-        } catch (Exception e) {
-            log.warn("入庫失敗 - ProductID: {}, 原因: {}", item.getProductId(), e.getMessage());
+        } catch (yzu.sweetshop.exception.ProductNotFoundException e) {
+            log.warn("入庫失敗 - 商品不存在 - ProductID: {}", item.getProductId());
+            return BatchOperationResponse.OperationResult.failure(item.getProductId(), e.getMessage());
+        } catch (yzu.sweetshop.exception.InsufficientStockException e) {
+            log.warn("入庫失敗 - 庫存不足 - ProductID: {}, 原因: {}", item.getProductId(), e.getMessage());
+            return BatchOperationResponse.OperationResult.failure(item.getProductId(), e.getMessage());
+        } catch (IllegalArgumentException e) {
+            log.warn("入庫失敗 - 參數錯誤 - ProductID: {}, 原因: {}", item.getProductId(), e.getMessage());
             return BatchOperationResponse.OperationResult.failure(item.getProductId(), e.getMessage());
         }
     }
@@ -79,7 +85,7 @@ public class StockService {
                 .collect(Collectors.toList());
 
         long successCount = results.stream().filter(r -> "SUCCESS".equals(r.getStatus())).count();
-        long failureCount = results.stream().filter(r -> "FAILURE".equals(r.getStatus())).count();
+        long failureCount = results.size() - successCount;
 
         log.info("出庫處理完成 - 成功: {}, 失敗: {}", successCount, failureCount);
 
@@ -98,8 +104,14 @@ public class StockService {
 
             Product product = productRepository.updateStock(item.getProductId(), -item.getQuantity());
             return BatchOperationResponse.OperationResult.success(product.getId(), product.getStock());
-        } catch (Exception e) {
-            log.warn("出庫失敗 - ProductID: {}, 原因: {}", item.getProductId(), e.getMessage());
+        } catch (yzu.sweetshop.exception.ProductNotFoundException e) {
+            log.warn("出庫失敗 - 商品不存在 - ProductID: {}", item.getProductId());
+            return BatchOperationResponse.OperationResult.failure(item.getProductId(), e.getMessage());
+        } catch (yzu.sweetshop.exception.InsufficientStockException e) {
+            log.warn("出庫失敗 - 庫存不足 - ProductID: {}, 原因: {}", item.getProductId(), e.getMessage());
+            return BatchOperationResponse.OperationResult.failure(item.getProductId(), e.getMessage());
+        } catch (IllegalArgumentException e) {
+            log.warn("出庫失敗 - 參數錯誤 - ProductID: {}, 原因: {}", item.getProductId(), e.getMessage());
             return BatchOperationResponse.OperationResult.failure(item.getProductId(), e.getMessage());
         }
     }

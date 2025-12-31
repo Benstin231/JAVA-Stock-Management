@@ -30,6 +30,7 @@ public class Cake {
                 .isAvailable(this.isAvailable)
                 .expireDate(this.expireDate)
                 .stock(this.stock)
+                .image(this.image)
                 .build();
     }
 }

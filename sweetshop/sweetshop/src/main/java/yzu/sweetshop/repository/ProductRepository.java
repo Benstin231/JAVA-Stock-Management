@@ -6,6 +6,7 @@ import yzu.sweetshop.exception.InsufficientStockException;
 import yzu.sweetshop.exception.ProductNotFoundException;
 import yzu.sweetshop.model.Product;
 
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
@@ -13,10 +14,11 @@ import java.util.concurrent.atomic.AtomicLong;
 
 @Repository
 @Slf4j
-public class ProductRepository {
+public class ProductRepository implements BaseRepository<Product, Long> {
     private final ConcurrentHashMap<Long, Product> products = new ConcurrentHashMap<>();
     private final AtomicLong idGenerator = new AtomicLong(1);
 
+    @Override
     public Product save(Product product) {
         if (product.getId() == null) {
             product.setId(idGenerator.getAndIncrement());
@@ -26,16 +28,19 @@ public class ProductRepository {
         return product;
     }
 
+    @Override
     public Optional<Product> findById(Long id) {
         return Optional.ofNullable(products.get(id));
     }
 
+    @Override
     public Product getById(Long id) {
         return findById(id).orElseThrow(() -> new ProductNotFoundException(id));
     }
 
+    @Override
     public Collection<Product> findAll() {
-        return products.values();
+        return new ArrayList<>(products.values());
     }
 
     public Product updateStock(Long productId, int delta) {

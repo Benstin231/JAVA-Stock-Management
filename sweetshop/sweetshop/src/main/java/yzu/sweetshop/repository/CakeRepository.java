@@ -5,6 +5,7 @@ import org.springframework.stereotype.Repository;
 import yzu.sweetshop.exception.CakeNotFoundException;
 import yzu.sweetshop.model.Cake;
 
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
@@ -12,10 +13,11 @@ import java.util.concurrent.atomic.AtomicLong;
 
 @Repository
 @Slf4j
-public class CakeRepository {
+public class CakeRepository implements BaseRepository<Cake, Long> {
     private final ConcurrentHashMap<Long, Cake> cakes = new ConcurrentHashMap<>();
     private final AtomicLong idGenerator = new AtomicLong(1);
 
+    @Override
     public Cake save(Cake cake) {
         if (cake.getId() == null) {
             cake.setId(idGenerator.getAndIncrement());
@@ -25,16 +27,19 @@ public class CakeRepository {
         return cake;
     }
 
+    @Override
     public Optional<Cake> findById(Long id) {
         return Optional.ofNullable(cakes.get(id));
     }
 
+    @Override
     public Cake getById(Long id) {
         return findById(id).orElseThrow(() -> new CakeNotFoundException(id));
     }
 
+    @Override
     public Collection<Cake> findAll() {
-        return cakes.values();
+        return new ArrayList<>(cakes.values());
     }
 
     public boolean deleteById(Long id) {

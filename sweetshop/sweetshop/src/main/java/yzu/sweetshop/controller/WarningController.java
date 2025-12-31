@@ -1,13 +1,16 @@
 package yzu.sweetshop.controller;
 
 import lombok.RequiredArgsConstructor;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
 import yzu.sweetshop.dto.response.StockResponse;
 import yzu.sweetshop.service.StockService;    // 整合 Service B
 import yzu.sweetshop.service.WarningService; // 你的 Service C
 import java.util.List;
 
-@CrossOrigin(origins = "http://localhost:3000")
 @RestController
 @RequestMapping("/api/warnings")
 @RequiredArgsConstructor
